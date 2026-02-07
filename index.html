@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pro Tools Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Tailwind CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Phosphor Icons -->
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.0.3/src/bold/style.css">
+
+<style>
+body {
+  background: radial-gradient(circle at top, #1b0033, #050008);
+}
+.glass {
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.gen-input {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.15);
+  padding: 8px;
+  border-radius: 8px;
+  width: 100%;
+  color: white;
+}
+.gen-label {
+  font-size: 12px;
+  color: #aaa;
+  margin-bottom: 4px;
+  display: block;
+}
+.generator-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+  gap: 12px;
+}
+.full-width { grid-column: 1 / -1; }
+</style>
+</head>
+
+<body class="text-white font-sans">
+
+<!-- ================= HEADER ================= -->
+<header class="glass flex items-center justify-between px-6 py-4 sticky top-0 z-50">
+  <div class="flex items-center gap-3">
+    <img id="imgLogo" class="h-8 hidden">
+    <span id="textLogo" class="font-bold text-xl text-purple-400">PRO TOOLS</span>
+  </div>
+
+  <div class="flex items-center gap-4">
+    <span id="userPlanBadge" class="hidden"></span>
+    <button id="navAuthBtn"
+      onclick="openAuthModal()"
+      class="bg-white/10 px-4 py-2 rounded-lg font-bold">
+      Login
+    </button>
+  </div>
+</header>
+
+<!-- ================= NOTICE ================= -->
+<div class="px-4 mt-4">
+  <div id="noticeText" class="glass p-3 rounded-lg text-center text-sm text-yellow-300"></div>
+</div>
+
+<!-- ================= PUBLIC HERO ================= -->
+<section id="publicHero" class="px-6 py-12 text-center">
+  <h1 class="text-3xl font-bold text-purple-400">All-in-One Marketing Tools</h1>
+  <p class="text-gray-400 mt-2">Login to unlock premium features 🚀</p>
+
+  <div class="mt-6">
+    <button onclick="openAuthModal('Free')"
+      class="bg-purple-600 px-6 py-3 rounded-xl font-bold">
+      Get Started
+    </button>
+  </div>
+</section>
+
+<!-- ================= PUBLIC TOOLS ================= -->
+<section id="public-tools" class="px-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+  <button onclick="loadTool('ua')" class="glass p-4 rounded-xl">UA Generator</button>
+  <button onclick="loadTool('email')" class="glass p-4 rounded-xl">Email Generator</button>
+  <button onclick="loadTool('validator')" class="glass p-4 rounded-xl">Email Validator</button>
+  <button onclick="loadTool('number')" class="glass p-4 rounded-xl">Number Generator</button>
+</section>
+
+<!-- ================= DASHBOARD ================= -->
+<section id="dashboard-section" class="hidden px-6 py-6">
+  <div class="flex justify-between items-center mb-4">
+    <div>
+      <h2 class="text-xl font-bold">Welcome, <span id="dashUserName">User</span></h2>
+      <p id="dashUserPlan" class="text-sm"></p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <button onclick="loadTool('ua')" class="glass p-4 rounded-xl">UA</button>
+    <button onclick="loadTool('email')" class="glass p-4 rounded-xl">Email</button>
+    <button onclick="loadTool('validator')" class="glass p-4 rounded-xl">Validator</button>
+    <button onclick="loadTool('number')" class="glass p-4 rounded-xl">Number</button>
+    <button onclick="loadTool('address')" class="glass p-4 rounded-xl">Address</button>
+    <button onclick="loadTool('cpa')" class="glass p-4 rounded-xl">CPA</button>
+    <button onclick="loadTool('proxy')" class="glass p-4 rounded-xl">Proxy</button>
+    <button onclick="loadTool('chat')" class="glass p-4 rounded-xl">Support</button>
+  </div>
+</section>
+
+<!-- ================= TOOL CONSOLE ================= -->
+<section id="toolConsole" class="hidden px-6 py-6">
+  <div class="glass rounded-xl p-4">
+    <h3 id="activeToolName" class="font-bold text-lg mb-3"></h3>
+    <div id="consoleOutput"></div>
+    <div id="toolControls" class="mt-4"></div>
+  </div>
+</section>
+
+<!-- ================= AUTH MODAL ================= -->
+<div id="authModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+  <div class="glass w-full max-w-md rounded-xl overflow-hidden">
+    <div class="flex">
+      <button id="tabLogin" onclick="switchTab('login')" class="flex-1 py-4 font-bold">Login</button>
+      <button id="tabRegister" onclick="switchTab('register')" class="flex-1 py-4 font-bold">Register</button>
+    </div>
+
+    <input type="hidden" id="selectedPlan">
+
+    <div id="loginForm" class="p-6">
+      <input class="gen-input mb-3" placeholder="Email">
+      <input class="gen-input mb-3" placeholder="Password">
+      <button class="bg-purple-600 w-full py-2 rounded-lg">Login</button>
+    </div>
+
+    <div id="registerForm" class="hidden p-6">
+      <input class="gen-input mb-3" placeholder="Name">
+      <input class="gen-input mb-3" placeholder="Email">
+      <input class="gen-input mb-3" placeholder="Password">
+      <button class="bg-purple-600 w-full py-2 rounded-lg">Register</button>
+    </div>
+
+    <div id="authMessage" class="hidden p-3 text-center text-sm"></div>
+  </div>
+</div>
+
+<!-- ================= PAYMENT MODAL ================= -->
+<div id="paymentModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+  <div class="glass w-full max-w-md rounded-xl p-6">
+    <div id="paymentStep1">
+      <h3 class="font-bold text-lg mb-2">Pay for <span id="payPackageName"></span></h3>
+      <p class="mb-4">Amount: <span id="payAmount"></span></p>
+      <form onsubmit="handlePaymentSubmit(event)">
+        <button class="bg-green-600 w-full py-2 rounded-lg">I Have Paid</button>
+      </form>
+    </div>
+
+    <div id="paymentStep2" class="hidden">
+      <input id="modalVipCode" class="gen-input mb-3" placeholder="Enter VIP Code">
+      <button onclick="redeemVipCode()" class="bg-purple-600 w-full py-2 rounded-lg">Activate</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
